@@ -59,77 +59,510 @@ The database is named `employee` and contains the three imported tables above. A
 
 ### Entity relationships
 
-- **Employee to project:** the employee records contain `PROJ_ID`, which identifies the associated project in `proj_table`.
-- **Manager hierarchy:** `MANAGER_ID` refers to another employee's `EMP_ID`, enabling manager and reporting-structure analysis.
-- **Data Science team:** `data_science_team` contains the Data Science employee subset and shares employee identifiers with the main employee table.
+- **Employee to project:** `emp_record_table.PROJ_ID` references `proj_table.PROJECT_ID`. One project can be associated with multiple employees.
+- **Manager hierarchy:** `emp_record_table.MANAGER_ID` references another employee's `EMP_ID`, enabling manager and direct-report analysis.
+- **Data Science team:** `data_science_team.EMP_ID` identifies employees included in the Data Science team subset.
 
 ### ER diagram
 
 ![ScienceQtech Employee Database ER Diagram](images/er_diagram.png)
 
-## Analysis and SQL Tasks
+---
 
-The work follows the 17 tasks in the original project brief. The queries are available in **[`employee_queries.sql`](employee_queries.sql)**.
+# Assignment Questions & SQL Solutions
 
-| Task | Analysis / Implementation | SQL concepts |
-|---:|---|---|
-| 01 | Create the `employee` database and import the three CSV files | Database setup, data import |
-| 02 | Create the employee database ER diagram | Relational modelling |
-| 03 | Retrieve employee ID, name, gender and department | `SELECT`, aliases |
-| 04 | Filter employees by rating: below 2, above 4, and between 2 and 4 | `WHERE`, comparison operators, `BETWEEN` |
-| 05 | Concatenate first and last names for Finance employees | `CONCAT` |
-| 06 | Identify employees with direct reports and count their reporters | Self-join, `INNER JOIN`, `COUNT`, `GROUP BY` |
-| 07 | Combine Healthcare and Finance employee lists | `UNION` |
-| 08 | Show each employee's rating alongside the maximum rating in their department | Window function, `MAX() OVER (PARTITION BY)` |
-| 09 | Calculate minimum and maximum salary by role | `MIN`, `MAX`, `GROUP BY` |
-| 10 | Rank employees by years of experience | `RANK() OVER` |
-| 11 | Create a view of employees earning more than 6,000 | Views |
-| 12 | Retrieve employees with more than 10 years of experience | Nested query, subquery |
-| 13 | Create a stored procedure for employees with more than 3 years of experience | Stored procedures |
-| 14 | Compare Data Science team roles with experience-based role standards | Stored functions, conditional logic, `CASE` |
-| 15 | Create an index for first-name lookup and inspect the query plan | Indexing, `EXPLAIN` |
-| 16 | Calculate employee bonuses using the specified formula | Arithmetic expressions |
-| 17 | Calculate average salary by continent and country | `AVG`, `GROUP BY`, `ORDER BY` |
+The following section includes all 17 questions from the project brief, with the corresponding implementation and a short explanation. The complete runnable script is also available in **[`employee_queries.sql`](employee_queries.sql)**.
 
-## Role Standardisation Logic
+<details>
+<summary><strong>Question 1 — Create the employee database and import the CSV files</strong></summary>
 
-The project brief defines expected Data Science job profiles according to years of experience. The stored function `GetStandardRole()` applies these bands and the query compares the expected role with the employee's assigned role.
+**Question:** Create a database named `employee`, then import `data_science_team.csv`, `proj_table.csv` and `emp_record_table.csv` into the database.
 
-| Experience | Expected job profile |
+**Solution:**
+
+```sql
+CREATE DATABASE employee;
+USE employee;
+```
+
+Import the three CSV files using **MySQL Workbench → Table Data Import Wizard**, mapping each file to its corresponding table:
+
+- `emp_record_table.csv` → `emp_record_table`
+- `proj_table.csv` → `proj_table`
+- `data_science_team.csv` → `data_science_team`
+
+**Explanation:** The database is created and selected for the session. The CSV import is performed through MySQL Workbench's import wizard rather than an SQL `INSERT` statement.
+
+</details>
+
+<details>
+<summary><strong>Question 2 — Create an ER diagram for the employee database</strong></summary>
+
+**Question:** Create an Entity Relationship (ER) diagram for the given employee database.
+
+**Solution:**
+
+Created the ER diagram in MySQL Workbench using:
+
+1. Open **Database → Reverse Engineer**.
+2. Select the `employee` database connection and schema.
+3. Complete the reverse-engineering wizard.
+4. Review the generated EER diagram and the relationships between the tables.
+
+**Relationships represented:**
+
+- `proj_table.PROJECT_ID` → `emp_record_table.PROJ_ID` (project-to-employee relationship).
+- `emp_record_table.EMP_ID` → `emp_record_table.MANAGER_ID` (manager self-reference).
+- `emp_record_table.EMP_ID` → `data_science_team.EMP_ID` (Data Science team employee subset).
+
+**Explanation:** This task is completed visually in MySQL Workbench rather than with a standalone SQL query. See the ER diagram above.
+
+</details>
+
+<details>
+<summary><strong>Question 3 — Fetch employee ID, name, gender and department</strong></summary>
+
+**Question:** Write a query to fetch `EMP_ID`, `FIRST_NAME`, `LAST_NAME`, `GENDER` and `DEPARTMENT` from the employee record table.
+
+**Solution:**
+
+```sql
+SELECT
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    GENDER,
+    DEPT AS DEPARTMENT
+FROM emp_record_table;
+```
+
+**Explanation:** Retrieves the requested employee details and renames `DEPT` as `DEPARTMENT` in the output.
+
+**Concepts:** `SELECT`, column aliases.
+
+</details>
+
+<details>
+<summary><strong>Question 4 — Retrieve employees based on performance rating</strong></summary>
+
+**Question:** Fetch employee details where `EMP_RATING` is:
+- Less than 2
+- Greater than 4
+- Between 2 and 4
+
+**Solution:**
+
+```sql
+-- Rating less than 2
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER,
+       DEPT AS DEPARTMENT, EMP_RATING
+FROM emp_record_table
+WHERE EMP_RATING < 2;
+
+-- Rating greater than 4
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER,
+       DEPT AS DEPARTMENT, EMP_RATING
+FROM emp_record_table
+WHERE EMP_RATING > 4;
+
+-- Rating between 2 and 4 (inclusive)
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER,
+       DEPT AS DEPARTMENT, EMP_RATING
+FROM emp_record_table
+WHERE EMP_RATING BETWEEN 2 AND 4;
+```
+
+**Explanation:** Uses comparison operators and `BETWEEN` to filter employees into the three rating groups. The `BETWEEN` condition includes both boundary values.
+
+**Concepts:** `WHERE`, comparison operators, `BETWEEN`.
+
+</details>
+
+<details>
+<summary><strong>Question 5 — Concatenate names of Finance employees</strong></summary>
+
+**Question:** Concatenate `FIRST_NAME` and `LAST_NAME` of employees in the Finance department and give the resulting column the alias `NAME`.
+
+**Solution:**
+
+```sql
+SELECT CONCAT(FIRST_NAME, ' ', LAST_NAME) AS NAME
+FROM emp_record_table
+WHERE DEPT = 'Finance';
+```
+
+**Explanation:** Combines the first and last names with a space and returns only employees from the Finance department.
+
+**Concepts:** `CONCAT()`, filtering, aliases.
+
+</details>
+
+<details>
+<summary><strong>Question 6 — Find managers and count their direct reporters</strong></summary>
+
+**Question:** List employees who have someone reporting to them and show the number of reporters.
+
+**Solution:**
+
+```sql
+SELECT
+    manager.EMP_ID,
+    manager.FIRST_NAME,
+    manager.LAST_NAME,
+    COUNT(employee.EMP_ID) AS NUMBER_OF_REPORTERS
+FROM emp_record_table AS manager
+INNER JOIN emp_record_table AS employee
+    ON manager.EMP_ID = employee.MANAGER_ID
+GROUP BY
+    manager.EMP_ID,
+    manager.FIRST_NAME,
+    manager.LAST_NAME;
+```
+
+**Explanation:** Joins the employee table to itself. One alias represents managers and the other represents their direct reports. `COUNT()` calculates the number of employees reporting to each manager. The `INNER JOIN` returns managers with at least one direct report.
+
+**Concepts:** Self-join, `INNER JOIN`, `COUNT()`, `GROUP BY`.
+
+</details>
+
+<details>
+<summary><strong>Question 7 — Combine Healthcare and Finance employees using UNION</strong></summary>
+
+**Question:** List all employees from the Healthcare and Finance departments using `UNION`.
+
+**Solution:**
+
+```sql
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT
+FROM emp_record_table
+WHERE DEPT = 'Healthcare'
+
+UNION
+
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT
+FROM emp_record_table
+WHERE DEPT = 'Finance';
+```
+
+**Explanation:** Combines the results from both department queries. `UNION` removes duplicate rows from the combined result.
+
+**Concepts:** `UNION`, filtering.
+
+</details>
+
+<details>
+<summary><strong>Question 8 — Display each employee's rating and department maximum rating</strong></summary>
+
+**Question:** Display employee details and the maximum employee rating for each department.
+
+**Solution:**
+
+```sql
+SELECT
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    ROLE,
+    DEPT AS DEPARTMENT,
+    EMP_RATING,
+    MAX(EMP_RATING) OVER (
+        PARTITION BY DEPT
+    ) AS MAX_DEPT_RATING
+FROM emp_record_table;
+```
+
+**Explanation:** The window function calculates the maximum rating within each department while retaining each employee's individual row.
+
+**Concepts:** Window functions, `MAX()`, `OVER()`, `PARTITION BY`.
+
+</details>
+
+<details>
+<summary><strong>Question 9 — Calculate minimum and maximum salary by role</strong></summary>
+
+**Question:** Calculate the minimum and maximum salary of employees in each role.
+
+**Solution:**
+
+```sql
+SELECT
+    ROLE,
+    MIN(SALARY) AS MIN_SALARY,
+    MAX(SALARY) AS MAX_SALARY
+FROM emp_record_table
+GROUP BY ROLE;
+```
+
+**Explanation:** Groups employees by job role and calculates the lowest and highest salary in each group.
+
+**Concepts:** `MIN()`, `MAX()`, `GROUP BY`.
+
+</details>
+
+<details>
+<summary><strong>Question 10 — Rank employees by years of experience</strong></summary>
+
+**Question:** Assign ranks to employees based on their experience.
+
+**Solution:**
+
+```sql
+SELECT
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    EXP,
+    RANK() OVER (
+        ORDER BY EXP DESC
+    ) AS EXPERIENCE_RANK
+FROM emp_record_table;
+```
+
+**Explanation:** Ranks employees from highest to lowest experience. Employees with the same experience receive the same rank.
+
+**Concepts:** `RANK()`, window functions, `ORDER BY`.
+
+</details>
+
+<details>
+<summary><strong>Question 11 — Create a view for employees earning more than 6,000</strong></summary>
+
+**Question:** Create a view that displays employees in various countries whose salary is more than 6,000.
+
+**Solution:**
+
+```sql
+CREATE OR REPLACE VIEW high_salary_employees AS
+SELECT *
+FROM emp_record_table
+WHERE SALARY > 6000;
+
+-- Retrieve records from the view
+SELECT *
+FROM high_salary_employees;
+```
+
+**Explanation:** Creates a reusable view containing employees whose salary exceeds 6,000. The view can be queried like a table.
+
+**Concepts:** Views, `CREATE OR REPLACE VIEW`.
+
+</details>
+
+<details>
+<summary><strong>Question 12 — Find employees with more than 10 years of experience using a nested query</strong></summary>
+
+**Question:** Write a nested query to find employees with experience of more than 10 years.
+
+**Solution:**
+
+```sql
+SELECT *
+FROM emp_record_table
+WHERE EMP_ID IN (
+    SELECT EMP_ID
+    FROM emp_record_table
+    WHERE EXP > 10
+);
+```
+
+**Explanation:** The inner query identifies employee IDs for employees with more than 10 years of experience. The outer query retrieves their complete employee records.
+
+**Concepts:** Nested queries, subqueries, `IN`.
+
+</details>
+
+<details>
+<summary><strong>Question 13 — Create a stored procedure for employees with more than 3 years of experience</strong></summary>
+
+**Question:** Create a stored procedure to retrieve employees whose experience is more than 3 years.
+
+**Solution:**
+
+```sql
+DELIMITER //
+
+CREATE PROCEDURE GetExperiencedEmployees()
+BEGIN
+    SELECT *
+    FROM emp_record_table
+    WHERE EXP > 3;
+END //
+
+DELIMITER ;
+
+-- Execute the stored procedure
+CALL GetExperiencedEmployees();
+```
+
+**Explanation:** Creates a reusable stored procedure that returns employee records where experience is greater than 3 years.
+
+**Concepts:** Stored procedures, conditional filtering, `CALL`.
+
+</details>
+
+<details>
+<summary><strong>Question 14 — Compare Data Science team roles with experience-based standards</strong></summary>
+
+**Question:** Use a stored function to check whether each Data Science team employee's assigned job profile matches the organisation's experience-based standard.
+
+**Solution:**
+
+```sql
+DELIMITER //
+
+CREATE FUNCTION GetStandardRole(exp INT)
+RETURNS VARCHAR(50)
+DETERMINISTIC
+BEGIN
+    DECLARE standard_role VARCHAR(50);
+
+    IF exp <= 2 THEN
+        SET standard_role = 'JUNIOR DATA SCIENTIST';
+    ELSEIF exp <= 5 THEN
+        SET standard_role = 'ASSOCIATE DATA SCIENTIST';
+    ELSEIF exp <= 10 THEN
+        SET standard_role = 'SENIOR DATA SCIENTIST';
+    ELSEIF exp <= 12 THEN
+        SET standard_role = 'LEAD DATA SCIENTIST';
+    ELSEIF exp <= 16 THEN
+        SET standard_role = 'MANAGER';
+    ELSE
+        SET standard_role = 'OUT OF RANGE';
+    END IF;
+
+    RETURN standard_role;
+END //
+
+DELIMITER ;
+
+-- Compare assigned roles with experience-based standard roles
+SELECT
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    EXP,
+    ROLE AS ASSIGNED_ROLE,
+    GetStandardRole(EXP) AS STANDARD_ROLE,
+    CASE
+        WHEN UPPER(TRIM(ROLE)) = GetStandardRole(EXP)
+        THEN 'MATCH'
+        ELSE 'MISMATCH'
+    END AS STATUS
+FROM data_science_team;
+```
+
+**Explanation:** The stored function maps experience to a standard job profile. The final query compares that expected role with the assigned role and labels each employee as `MATCH` or `MISMATCH`.
+
+| Experience | Standard role |
 |---|---|
 | Up to 2 years | JUNIOR DATA SCIENTIST |
 | More than 2 and up to 5 years | ASSOCIATE DATA SCIENTIST |
 | More than 5 and up to 10 years | SENIOR DATA SCIENTIST |
 | More than 10 and up to 12 years | LEAD DATA SCIENTIST |
 | More than 12 and up to 16 years | MANAGER |
+| More than 16 years | OUT OF RANGE |
 
-The query labels each record as `MATCH` or `MISMATCH`. Employees above the stated 16-year range are labelled `OUT OF RANGE` by the implementation.
+**Boundary handling:** The function checks the thresholds in ascending order. For example, exactly 5 years maps to Associate Data Scientist, and exactly 10 years maps to Senior Data Scientist.
 
-## Bonus Calculation
+**Concepts:** Stored functions, IF/ELSEIF, `CASE`, `UPPER()`, `TRIM()`.
 
-The assignment specifies the following bonus formula:
+</details>
 
-```text
-Bonus = 5% of Salary × Employee Rating
+<details>
+<summary><strong>Question 15 — Create an index for first-name lookup and inspect the execution plan</strong></summary>
+
+**Question:** Create an index to improve the performance of finding the employee whose `FIRST_NAME` is 'Eric', after checking the execution plan.
+
+**Solution:**
+
+```sql
+-- Check the execution plan before creating the index
+EXPLAIN
+SELECT *
+FROM emp_record_table
+WHERE FIRST_NAME = 'Eric';
+
+-- FIRST_NAME is a TEXT column, so create a prefix index
+CREATE INDEX idx_first_name
+ON emp_record_table (FIRST_NAME(50));
+
+-- Check the execution plan after creating the index
+EXPLAIN
+SELECT *
+FROM emp_record_table
+WHERE FIRST_NAME = 'Eric';
 ```
 
-The SQL implementation applies the formula to each employee record and returns the calculated bonus alongside salary and rating.
+**Explanation:** Uses `EXPLAIN` to inspect the query execution plan before and after index creation. A prefix index on the first 50 characters is used because `FIRST_NAME` is a TEXT column in the project schema.
 
-## Repository Structure
+**Concepts:** Indexing, prefix indexes, `EXPLAIN`, query optimisation.
 
-```text
-scienceqtech_employee_performance_mapping/
-├── README.md
-├── employee_queries.sql
-├── data/
-│   ├── emp_record_table.csv
-│   ├── proj_table.csv
-│   └── data_science_team.csv
-└── images/
-    └── er_diagram.png
+</details>
+
+<details>
+<summary><strong>Question 16 — Calculate employee bonuses</strong></summary>
+
+**Question:** Calculate the bonus for all employees using 5% of salary multiplied by employee rating.
+
+**Solution:**
+
+```sql
+SELECT
+    EMP_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    SALARY,
+    EMP_RATING,
+    (SALARY * 0.05 * EMP_RATING) AS BONUS
+FROM emp_record_table;
 ```
 
-The repository keeps the SQL script and source datasets easy to locate. The ER diagram is the only project visual retained in the README; individual query screenshots are not required to understand the implementation.
+**Explanation:** Calculates each employee's bonus using the assignment's formula:
+
+```text
+Bonus = Salary × 0.05 × Employee Rating
+```
+
+**Concepts:** Arithmetic expressions, calculated columns.
+
+</details>
+
+<details>
+<summary><strong>Question 17 — Calculate average salary by continent and country</strong></summary>
+
+**Question:** Calculate the average salary distribution based on continent and country.
+
+**Solution:**
+
+```sql
+SELECT
+    CONTINENT,
+    COUNTRY,
+    AVG(SALARY) AS AVERAGE_SALARY
+FROM emp_record_table
+GROUP BY CONTINENT, COUNTRY
+ORDER BY CONTINENT, COUNTRY;
+```
+
+**Explanation:** Calculates average salary for each country within each continent. The results are grouped by both geographic fields and sorted for easier review.
+
+**Concepts:** `AVG()`, `GROUP BY`, `ORDER BY`.
+
+</details>
+
+---
+
+## Skills Demonstrated
+
+- MySQL database creation and CSV data ingestion
+- Relational database design and ER modelling
+- SQL querying, filtering and data transformation
+- Self-joins and set operations
+- Aggregations and window functions
+- Subqueries and views
+- Stored procedures and stored functions
+- Query performance inspection with `EXPLAIN` and indexing
+- Employee performance, compensation and workforce reporting
 
 ## How to Run
 
@@ -161,18 +594,6 @@ Check the column names and data types after import.
 Open `employee_queries.sql` in MySQL Workbench and execute the statements task by task. The script includes database setup comments, retrieval and analysis queries, the view, stored procedure, stored function, index and bonus calculation.
 
 > **Note:** The SQL script expects the three tables to have been imported first. Run the stored procedure and stored function definitions in a MySQL session that has permission to create them.
-
-## Skills Demonstrated
-
-- MySQL database creation and CSV data ingestion
-- Relational database design and ER modelling
-- SQL querying, filtering and data transformation
-- Self-joins and set operations
-- Aggregations and window functions
-- Subqueries and views
-- Stored procedures and stored functions
-- Query performance inspection with `EXPLAIN` and indexing
-- Employee performance, compensation and workforce reporting
 
 ## Project Takeaway
 
