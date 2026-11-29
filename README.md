@@ -552,6 +552,21 @@ ORDER BY CONTINENT, COUNTRY;
 
 ---
 
+## Project Files
+
+The repository includes the original assignment brief, SQL implementation and ER diagram.
+
+| Path | Description |
+|---|---|
+| `docs/PROJECT_QUESTION_STATEMENT.md` | Original ScienceQtech scenario, objective, dataset schema and all 17 assignment questions |
+| `employee_queries.sql` | SQL implementation for the assignment |
+| `data/README.md` | Expected dataset files and MySQL import instructions |
+| `images/er_diagram.png` | Employee database ER diagram |
+
+**Dataset availability:** The three original course CSV files are not yet committed. Add `emp_record_table.csv`, `proj_table.csv` and `data_science_team.csv` to the `data/` folder to make the repository self-contained. The repository currently includes import instructions, not recreated or synthetic data.
+
+**Original assignment:** [Read the complete project question statement](docs/PROJECT_QUESTION_STATEMENT.md).
+
 ## Skills Demonstrated
 
 - MySQL database creation and CSV data ingestion
