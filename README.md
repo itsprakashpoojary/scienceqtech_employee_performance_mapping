@@ -1,10 +1,9 @@
 # ScienceQtech Employee Performance Mapping | SQL & MySQL
 
-A hands-on SQL project focused on employee data management and performance analysis for **ScienceQtech**, a data science startup. The project uses MySQL to organise employee and project records, evaluate performance ratings, review role alignment, analyse salary and calculate employee bonuses.
+A SQL database and analytics project focused on employee data management and performance analysis for **ScienceQtech**, a data science startup. Using MySQL, the project organises employee and project records, evaluates performance ratings, reviews role alignment, analyses salary and calculates employee bonuses.
 
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-4479A1?logo=mysql&logoColor=white)
 ![SQL](https://img.shields.io/badge/Language-SQL-orange)
-![Project](https://img.shields.io/badge/Project-Course--End%20Project-blue)
 
 ---
 
@@ -22,7 +21,7 @@ Design and query a relational employee database to support performance mapping a
 
 ## Dataset
 
-**Source:** Simplilearn Course-End Project resources  
+**Source:** Project-provided CSV datasets  
 **Dataset files:** Three CSV files provided with the project.
 
 | Dataset / Table | Records | Fields | Purpose |
@@ -554,7 +553,7 @@ ORDER BY CONTINENT, COUNTRY;
 
 ## Project Files
 
-The repository includes the original assignment brief, SQL implementation and ER diagram.
+The repository includes the project brief, SQL implementation, source datasets and ER diagram.
 
 | Path | Description |
 |---|---|
@@ -563,7 +562,7 @@ The repository includes the original assignment brief, SQL implementation and ER
 | `data/README.md` | Expected dataset files and MySQL import instructions |
 | `images/er_diagram.png` | Employee database ER diagram |
 
-**Dataset availability:** The three original course CSV files are not yet committed. Add `emp_record_table.csv`, `proj_table.csv` and `data_science_team.csv` to the `data/` folder to make the repository self-contained. The repository currently includes import instructions, not recreated or synthetic data.
+**Dataset files:** All three CSV datasets are included in the [`data/`](data/) folder and can be imported directly into MySQL Workbench.
 
 **Original assignment:** [Read the complete project question statement](docs/PROJECT_QUESTION_STATEMENT.md).
 
