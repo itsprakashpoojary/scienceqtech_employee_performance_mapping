@@ -1,12 +1,12 @@
-# Dataset Files
+# Project Datasets
 
-This project uses three CSV files supplied with the Simplilearn ScienceQtech Employee Performance Mapping course-end project.
+This folder contains the three CSV files used in the ScienceQtech Employee Performance Mapping project.
 
-Place the original course-provided files in this folder with these exact names:
-
-- `emp_record_table.csv`
-- `proj_table.csv`
-- `data_science_team.csv`
+| File | Description | Records |
+|---|---|---:|
+| `emp_record_table.csv` | Employee details, department, experience, salary, rating, manager and project assignment | 19 |
+| `proj_table.csv` | Project names, domains, dates, development quarter and status | 6 |
+| `data_science_team.csv` | Data Science team employee details and experience-based roles | 13 |
 
 ## Import into MySQL
 
@@ -17,12 +17,8 @@ Place the original course-provided files in this folder with these exact names:
    USE employee;
    ```
 
-2. In MySQL Workbench, use **Table Data Import Wizard** for each CSV.
-3. Import each file into a table with the matching base name.
-4. Verify column names and data types before running [employee_queries.sql](../employee_queries.sql).
+2. In MySQL Workbench, open **Table Data Import Wizard**.
+3. Import each CSV into a table with the matching base name.
+4. Verify the imported column names and data types before running [employee_queries.sql](../employee_queries.sql).
 
-## Dataset availability
-
-The CSV files are not currently included in this GitHub repository. Add the original course-provided CSV files here before describing the repository as a fully self-contained dataset package. Do not replace them with recreated or synthetic data.
-
-See [the original project question statement](../docs/PROJECT_QUESTION_STATEMENT.md) for the assignment's complete dataset schema and field descriptions.
+See the [project question statement](../docs/PROJECT_QUESTION_STATEMENT.md) for the business context, objectives and task descriptions.
