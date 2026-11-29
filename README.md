@@ -1,73 +1,124 @@
-# ScienceQtech Employee Performance Mapping
+# ScienceQtech Employee Performance Mapping | SQL & MySQL
 
-A MySQL project that designs a relational database for employee data and uses SQL to analyse ratings, experience, salary, project assignments and bonuses.
+A hands-on SQL project focused on employee data management and performance analysis for **ScienceQtech**, a data science startup. The project uses MySQL to organise employee and project records, evaluate performance ratings, review role alignment, analyse salary and calculate employee bonuses.
 
-![MySQL](https://img.shields.io/badge/MySQL-8.0-blue) ![SQL](https://img.shields.io/badge/Language-SQL-orange) ![Tool](https://img.shields.io/badge/Tool-MySQL%20Workbench-lightgrey)
-
----
-
-## Table of Contents
-- [Overview](#overview)
-- [Objectives](#objectives)
-- [Tech Stack](#tech-stack)
-- [Dataset](#dataset)
-- [Database Design](#database-design)
-- [Repository Structure](#repository-structure)
-- [How to Run](#how-to-run)
-- [SQL Queries and Analysis](#sql-queries-and-analysis)
-- [Key SQL Concepts Used](#key-sql-concepts-used)
-- [Conclusion](#conclusion)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-4479A1?logo=mysql&logoColor=white)
+![SQL](https://img.shields.io/badge/Language-SQL-orange)
+![Project](https://img.shields.io/badge/Project-Course--End%20Project-blue)
 
 ---
 
-## Overview
+## Business Context
 
-This project uses the ScienceQtech employee dataset to explore employee details, department-wise performance, salary distribution, experience levels, project assignments and ratings. MySQL is used to create the database, define table relationships, and run queries for data retrieval and analysis.
+ScienceQtech works across data science domains such as fraud detection, market basket analysis, self-driving cars, supply chain, early detection of lung cancer, customer sentiment and drug discovery.
 
-## Objectives
+With the annual appraisal cycle approaching, the HR department needs structured reports on employee details, performance ratings and project assignments. Management also needs to review salary levels, verify whether Data Science team roles align with experience standards, estimate bonus expenses and identify employees who may require training.
 
-- Create and organise a relational database in MySQL.
-- Import the supplied CSV files into their tables.
-- Understand table relationships using primary keys, foreign keys and an ER diagram.
-- Retrieve and filter data using `SELECT`, `WHERE` and `UNION`.
-- Analyse ratings, experience and salary using aggregate and window functions.
-- Apply joins, nested queries, views, stored procedures, stored functions and indexes.
-- Calculate employee bonuses and average salary by country and continent.
+**Project role:** The problem statement places the analyst in the role of a Junior Database Administrator supporting HR and management with employee database analysis.
 
-## Tech Stack
+## Project Objective
 
-| Tool | Purpose |
-|------|---------|
-| MySQL | Relational database to store and query data |
-| MySQL Workbench | CSV import, SQL execution, ER diagram creation |
-| SQL | Defining, retrieving and analysing data |
-| CSV files | Source data for employees, projects and the data science team |
+Design and query a relational employee database to support performance mapping and HR reporting. The analysis covers employee details, ratings, reporting structure, experience, job-role standards, salaries, bonuses and project information.
 
 ## Dataset
 
-The database has three tables:
+**Source:** Simplilearn Course-End Project resources  
+**Dataset files:** Three CSV files provided with the project.
 
-| Table | Description |
-|-------|-------------|
-| `emp_record_table` | Employee ID, name, gender, role, department, experience, country, continent, salary, rating, manager ID, project ID |
-| `proj_table` | Project information, identified by `PROJECT_ID` |
-| `data_science_team` | Employee details and roles for the data science team (a subset of employees) |
+| Dataset / Table | Records | Fields | Purpose |
+|---|---:|---:|---|
+| `emp_record_table` | 19 | 13 | Main employee records, including salary, rating, manager and project IDs |
+| `proj_table` | 6 | 7 | Project names, domains, dates, development quarter and status |
+| `data_science_team` | 13 | 9 | Employee details for the Data Science team |
+
+### Data dictionary
+
+**`emp_record_table`**
+
+| Field | Description |
+|---|---|
+| `EMP_ID` | Employee identifier |
+| `FIRST_NAME`, `LAST_NAME` | Employee name |
+| `GENDER` | Employee gender |
+| `ROLE` | Job role |
+| `DEPT` | Department |
+| `EXP` | Years of experience |
+| `COUNTRY`, `CONTINENT` | Employee location |
+| `SALARY` | Employee salary |
+| `EMP_RATING` | Performance rating |
+| `MANAGER_ID` | Employee's assigned manager |
+| `PROJ_ID` | Assigned project identifier |
+
+**`proj_table`** contains project ID, project name, domain, start date, closure date, development quarter and current status.
+
+**`data_science_team`** contains employee ID, name, gender, role, department, experience, country and continent for Data Science team members.
 
 ## Database Design
 
-![ER Diagram](images/er_diagram.png)
+The database is named `employee` and contains the three imported tables above. An ER diagram was created in MySQL Workbench using its Reverse Engineer feature.
 
-The ER diagram was generated in MySQL Workbench using **Database > Reverse Engineer**.
+### Entity relationships
 
-**Relationships**
-- **Project to employee:** `proj_table.PROJECT_ID` (PK) is referenced by `emp_record_table.PROJ_ID` (FK). One project can have many employees.
-- **Manager self-reference:** `emp_record_table.MANAGER_ID` references `emp_record_table.EMP_ID`. One manager can have many direct reports.
-- **Employee to data science team:** `data_science_team.EMP_ID` is both a PK and an FK referencing `emp_record_table.EMP_ID`.
+- **Employee to project:** the employee records contain `PROJ_ID`, which identifies the associated project in `proj_table`.
+- **Manager hierarchy:** `MANAGER_ID` refers to another employee's `EMP_ID`, enabling manager and reporting-structure analysis.
+- **Data Science team:** `data_science_team` contains the Data Science employee subset and shares employee identifiers with the main employee table.
+
+### ER diagram
+
+![ScienceQtech Employee Database ER Diagram](images/er_diagram.png)
+
+## Analysis and SQL Tasks
+
+The work follows the 17 tasks in the original project brief. The queries are available in **[`employee_queries.sql`](employee_queries.sql)**.
+
+| Task | Analysis / Implementation | SQL concepts |
+|---:|---|---|
+| 01 | Create the `employee` database and import the three CSV files | Database setup, data import |
+| 02 | Create the employee database ER diagram | Relational modelling |
+| 03 | Retrieve employee ID, name, gender and department | `SELECT`, aliases |
+| 04 | Filter employees by rating: below 2, above 4, and between 2 and 4 | `WHERE`, comparison operators, `BETWEEN` |
+| 05 | Concatenate first and last names for Finance employees | `CONCAT` |
+| 06 | Identify employees with direct reports and count their reporters | Self-join, `INNER JOIN`, `COUNT`, `GROUP BY` |
+| 07 | Combine Healthcare and Finance employee lists | `UNION` |
+| 08 | Show each employee's rating alongside the maximum rating in their department | Window function, `MAX() OVER (PARTITION BY)` |
+| 09 | Calculate minimum and maximum salary by role | `MIN`, `MAX`, `GROUP BY` |
+| 10 | Rank employees by years of experience | `RANK() OVER` |
+| 11 | Create a view of employees earning more than 6,000 | Views |
+| 12 | Retrieve employees with more than 10 years of experience | Nested query, subquery |
+| 13 | Create a stored procedure for employees with more than 3 years of experience | Stored procedures |
+| 14 | Compare Data Science team roles with experience-based role standards | Stored functions, conditional logic, `CASE` |
+| 15 | Create an index for first-name lookup and inspect the query plan | Indexing, `EXPLAIN` |
+| 16 | Calculate employee bonuses using the specified formula | Arithmetic expressions |
+| 17 | Calculate average salary by continent and country | `AVG`, `GROUP BY`, `ORDER BY` |
+
+## Role Standardisation Logic
+
+The project brief defines expected Data Science job profiles according to years of experience. The stored function `GetStandardRole()` applies these bands and the query compares the expected role with the employee's assigned role.
+
+| Experience | Expected job profile |
+|---|---|
+| Up to 2 years | JUNIOR DATA SCIENTIST |
+| More than 2 and up to 5 years | ASSOCIATE DATA SCIENTIST |
+| More than 5 and up to 10 years | SENIOR DATA SCIENTIST |
+| More than 10 and up to 12 years | LEAD DATA SCIENTIST |
+| More than 12 and up to 16 years | MANAGER |
+
+The query labels each record as `MATCH` or `MISMATCH`. Employees above the stated 16-year range are labelled `OUT OF RANGE` by the implementation.
+
+## Bonus Calculation
+
+The assignment specifies the following bonus formula:
+
+```text
+Bonus = 5% of Salary × Employee Rating
+```
+
+The SQL implementation applies the formula to each employee record and returns the calculated bonus alongside salary and rating.
 
 ## Repository Structure
 
-```
-.
+```text
+scienceqtech_employee_performance_mapping/
 ├── README.md
 ├── employee_queries.sql
 ├── data/
@@ -75,363 +126,61 @@ The ER diagram was generated in MySQL Workbench using **Database > Reverse Engin
 │   ├── proj_table.csv
 │   └── data_science_team.csv
 └── images/
-    ├── er_diagram.png
-    └── q1_*.png, q3.png ... q17.png  (query output screenshots)
+    └── er_diagram.png
 ```
+
+The repository keeps the SQL script and source datasets easy to locate. The ER diagram is the only project visual retained in the README; individual query screenshots are not required to understand the implementation.
 
 ## How to Run
 
-1. Install MySQL and MySQL Workbench.
-2. Create the database:
-   ```sql
-   CREATE DATABASE employee;
-   USE employee;
-   ```
-3. Import the three CSV files from `data/` into matching tables using **Workbench > Table Data Import Wizard**.
-4. Open `employee_queries.sql` in Workbench and run the queries one by one.
+### Requirements
 
----
+- MySQL Server
+- MySQL Workbench
+- The three project CSV files in the `data/` directory
 
-## SQL Queries and Analysis
-
-### Q1. Create the database and import CSV files
-
-The CSV files are imported with the Workbench Table Data Import Wizard (not with SQL `INSERT`).
+### 1. Create and select the database
 
 ```sql
 CREATE DATABASE employee;
 USE employee;
--- Import the CSV files using MySQL Workbench: Table Data Import Wizard
--- emp_record_table.csv
--- proj_table.csv
--- data_science_team.csv
 ```
 
-![Create database](images/q1_create_database.png)
-![Import emp_record_table](images/q1_import_emp_record.png)
-![Import data_science_team](images/q1_import_data_science_team.png)
-![Import proj_table](images/q1_import_proj_table.png)
+### 2. Import the CSV files
 
-### Q2. ER diagram
+In MySQL Workbench, use **Table Data Import Wizard** to import each file into a matching table:
 
-Created using MySQL Workbench's Reverse Engineer feature. See the [Database Design](#database-design) section.
+- `emp_record_table.csv` → `emp_record_table`
+- `proj_table.csv` → `proj_table`
+- `data_science_team.csv` → `data_science_team`
 
-### Q3. Fetch employee ID, name, gender and department
+Check the column names and data types after import.
 
-```sql
-SELECT
-    EMP_ID,
-    FIRST_NAME,
-    LAST_NAME,
-    GENDER,
-    DEPT AS DEPARTMENT
-FROM emp_record_table;
-```
+### 3. Run the SQL script
 
-![Q3 Output](images/q3.png)
+Open `employee_queries.sql` in MySQL Workbench and execute the statements task by task. The script includes database setup comments, retrieval and analysis queries, the view, stored procedure, stored function, index and bonus calculation.
 
-### Q4. Fetch employees based on rating
+> **Note:** The SQL script expects the three tables to have been imported first. Run the stored procedure and stored function definitions in a MySQL session that has permission to create them.
 
-Three filters: rating below 2, above 4, and between 2 and 4 (inclusive).
+## Skills Demonstrated
 
-```sql
--- Rating less than 2
-SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT AS DEPARTMENT, EMP_RATING
-FROM emp_record_table
-WHERE EMP_RATING < 2;
-
--- Rating greater than 4
-SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT AS DEPARTMENT, EMP_RATING
-FROM emp_record_table
-WHERE EMP_RATING > 4;
-
--- Rating between 2 and 4 (inclusive)
-SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT AS DEPARTMENT, EMP_RATING
-FROM emp_record_table
-WHERE EMP_RATING BETWEEN 2 AND 4;
-```
-
-![Q4 Queries](images/q4_queries.png)
-![Rating less than 2](images/q4_rating_lt2.png)
-![Rating greater than 4](images/q4_rating_gt4.png)
-![Rating between 2 and 4](images/q4_rating_between.png)
-
-### Q5. Concatenate first and last names of Finance employees
-
-```sql
-SELECT CONCAT(FIRST_NAME, ' ', LAST_NAME) AS NAME
-FROM emp_record_table
-WHERE DEPT = 'Finance';
-```
-
-![Q5 Output](images/q5.png)
-
-### Q6. List managers and count their reporters
-
-A self-join matches each manager to their direct reports. `INNER JOIN` returns only managers with at least one report.
-
-```sql
-SELECT
-    manager.EMP_ID,
-    manager.FIRST_NAME,
-    manager.LAST_NAME,
-    COUNT(employee.EMP_ID) AS NUMBER_OF_REPORTERS
-FROM emp_record_table AS manager
-INNER JOIN emp_record_table AS employee
-    ON manager.EMP_ID = employee.MANAGER_ID
-GROUP BY
-    manager.EMP_ID,
-    manager.FIRST_NAME,
-    manager.LAST_NAME;
-```
-
-![Q6 Output](images/q6.png)
-
-### Q7. Employees from Healthcare and Finance using UNION
-
-`UNION` removes duplicate rows from the combined result.
-
-```sql
-SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT
-FROM emp_record_table
-WHERE DEPT = 'Healthcare'
-UNION
-SELECT EMP_ID, FIRST_NAME, LAST_NAME, GENDER, DEPT
-FROM emp_record_table
-WHERE DEPT = 'Finance';
-```
-
-![Q7 Output](images/q7.png)
-
-### Q8. Maximum rating in each department (window function)
-
-`MAX()` with `PARTITION BY DEPT` keeps every employee row and shows the department's maximum rating beside it.
-
-```sql
-SELECT
-    EMP_ID,
-    FIRST_NAME,
-    LAST_NAME,
-    ROLE,
-    DEPT AS DEPARTMENT,
-    EMP_RATING,
-    MAX(EMP_RATING) OVER (PARTITION BY DEPT) AS MAX_DEPT_RATING
-FROM emp_record_table;
-```
-
-![Q8 Output](images/q8.png)
-
-### Q9. Minimum and maximum salary for each role
-
-```sql
-SELECT
-    ROLE,
-    MIN(SALARY) AS MIN_SALARY,
-    MAX(SALARY) AS MAX_SALARY
-FROM emp_record_table
-GROUP BY ROLE;
-```
-
-![Q9 Output](images/q9.png)
-
-### Q10. Rank employees by experience
-
-`RANK()` gives equal experience the same rank.
-
-```sql
-SELECT
-    EMP_ID,
-    FIRST_NAME,
-    LAST_NAME,
-    EXP,
-    RANK() OVER (ORDER BY EXP DESC) AS EXPERIENCE_RANK
-FROM emp_record_table;
-```
-
-![Q10 Output](images/q10.png)
-
-### Q11. View for employees earning more than 6,000
-
-```sql
-CREATE OR REPLACE VIEW high_salary_employees AS
-SELECT *
-FROM emp_record_table
-WHERE SALARY > 6000;
-
-SELECT *
-FROM high_salary_employees;
-```
-
-![Q11 Output](images/q11.png)
-
-### Q12. Employees with more than 10 years of experience (nested query)
-
-```sql
-SELECT *
-FROM emp_record_table
-WHERE EMP_ID IN (
-    SELECT EMP_ID
-    FROM emp_record_table
-    WHERE EXP > 10
-);
-```
-
-![Q12 Output](images/q12.png)
-
-### Q13. Stored procedure for employees with more than 3 years of experience
-
-```sql
-DELIMITER //
-CREATE PROCEDURE GetExperiencedEmployees()
-BEGIN
-    SELECT *
-    FROM emp_record_table
-    WHERE EXP > 3;
-END //
-DELIMITER ;
-
-CALL GetExperiencedEmployees();
-```
-
-![Q13 Output](images/q13.png)
-
-### Q14. Check data science team roles against the experience standard (stored function)
-
-Experience bands used by the function:
-
-| Experience (years) | Standard role |
-|--------------------|---------------|
-| up to 2 | JUNIOR DATA SCIENTIST |
-| over 2 to 5 | ASSOCIATE DATA SCIENTIST |
-| over 5 to 10 | SENIOR DATA SCIENTIST |
-| over 10 to 12 | LEAD DATA SCIENTIST |
-| over 12 to 16 | MANAGER |
-| over 16 | OUT OF RANGE |
-
-```sql
-DELIMITER //
-CREATE FUNCTION GetStandardRole(exp INT)
-RETURNS VARCHAR(50)
-DETERMINISTIC
-BEGIN
-    DECLARE standard_role VARCHAR(50);
-    IF exp <= 2 THEN
-        SET standard_role = 'JUNIOR DATA SCIENTIST';
-    ELSEIF exp <= 5 THEN
-        SET standard_role = 'ASSOCIATE DATA SCIENTIST';
-    ELSEIF exp <= 10 THEN
-        SET standard_role = 'SENIOR DATA SCIENTIST';
-    ELSEIF exp <= 12 THEN
-        SET standard_role = 'LEAD DATA SCIENTIST';
-    ELSEIF exp <= 16 THEN
-        SET standard_role = 'MANAGER';
-    ELSE
-        SET standard_role = 'OUT OF RANGE';
-    END IF;
-    RETURN standard_role;
-END //
-DELIMITER ;
-
-SELECT
-    EMP_ID,
-    FIRST_NAME,
-    LAST_NAME,
-    EXP,
-    ROLE AS ASSIGNED_ROLE,
-    GetStandardRole(EXP) AS STANDARD_ROLE,
-    CASE
-        WHEN UPPER(TRIM(ROLE)) = GetStandardRole(EXP)
-        THEN 'MATCH'
-        ELSE 'MISMATCH'
-    END AS STATUS
-FROM data_science_team;
-```
-
-![Q14 Function](images/q14_function.png)
-![Q14 Output](images/q14_query.png)
-
-### Q15. Index to speed up first-name lookups
-
-`FIRST_NAME` is a `TEXT` column, so a prefix index on the first 50 characters is used. `EXPLAIN` is run before and after to compare execution plans.
-
-```sql
--- Before creating the index
-EXPLAIN
-SELECT *
-FROM emp_record_table
-WHERE FIRST_NAME = 'Eric';
-
--- Create a prefix index
-CREATE INDEX idx_first_name
-ON emp_record_table (FIRST_NAME(50));
-
--- After creating the index
-EXPLAIN
-SELECT *
-FROM emp_record_table
-WHERE FIRST_NAME = 'Eric';
-```
-
-![Q15 Execution plan after index](images/q15.png)
-
-After the index, the execution plan shows `idx_first_name` in the `key` column with `type = ref` and `rows = 1`, so MySQL no longer scans the whole table.
-
-### Q16. Calculate employee bonus
-
-Bonus = 5% of salary × employee rating.
-
-```sql
-SELECT
-    EMP_ID,
-    FIRST_NAME,
-    LAST_NAME,
-    SALARY,
-    EMP_RATING,
-    (SALARY * 0.05 * EMP_RATING) AS BONUS
-FROM emp_record_table;
-```
-
-![Q16 Output](images/q16.png)
-
-### Q17. Average salary by continent and country
-
-```sql
-SELECT
-    CONTINENT,
-    COUNTRY,
-    AVG(SALARY) AS AVERAGE_SALARY
-FROM emp_record_table
-GROUP BY CONTINENT, COUNTRY
-ORDER BY CONTINENT, COUNTRY;
-```
-
-![Q17 Output](images/q17.png)
-
----
-
-## Key SQL Concepts Used
-
-- Database creation and CSV import
-- Primary keys, foreign keys and ER modelling
-- Filtering with `WHERE`, `BETWEEN`, `IN`
-- String functions (`CONCAT`, `UPPER`, `TRIM`)
-- Self-join with `INNER JOIN`
-- `UNION`
-- Aggregate functions (`MIN`, `MAX`, `AVG`, `COUNT`) with `GROUP BY`
-- Window functions (`MAX() OVER`, `RANK() OVER`)
-- Views
-- Nested queries (subqueries)
+- MySQL database creation and CSV data ingestion
+- Relational database design and ER modelling
+- SQL querying, filtering and data transformation
+- Self-joins and set operations
+- Aggregations and window functions
+- Subqueries and views
 - Stored procedures and stored functions
-- `CASE` expressions
-- Indexing and `EXPLAIN`
+- Query performance inspection with `EXPLAIN` and indexing
+- Employee performance, compensation and workforce reporting
 
-## Conclusion
+## Project Takeaway
 
-This project gave practical experience in creating and managing a relational database with MySQL, from setup and CSV import to ER modelling, advanced queries, stored routines and indexing. The final queries show how employee performance, salary and experience data can be organised and analysed to produce useful insights.
+This project demonstrates how SQL can turn structured employee and project records into practical HR reporting. It brings together database design, query development and analysis of performance ratings, role alignment, reporting structures, compensation and geographic salary distribution.
 
 ---
 
 ## Author
 
-**Prakash**
-[GitHub](https://github.com/itsprakashpoojary) | [LinkedIn](https://www.linkedin.com/in/itsprakashpoojary)
+**Prakash Poojary**  
+[GitHub](https://github.com/itsprakashpoojary) · [LinkedIn](https://www.linkedin.com/in/itsprakashpoojary)
